@@ -1,0 +1,20 @@
+version: '3.8'
+services:
+  backend:
+    build: ./backend
+    container_name: mh_backend
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./backend/logs.json:/app/logs.json
+  honeypot:
+    build: ./honeypot
+    container_name: mh_honeypot
+    depends_on:
+      - backend
+    # map to non-privileged host ports so docker doesn't need root on some systems
+    ports:
+      - "2222:22"
+      - "8080:80"
+    environment:
+      - BACKEND_URL=http://backend:8000/logs
